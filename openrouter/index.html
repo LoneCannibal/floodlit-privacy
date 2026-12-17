@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-d5yNycNDrlB7WB45QySwYIkxebwrm+9MB37X05raIPg='; style-src 'unsafe-inline'">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex">
+<title>Back to Floodlit</title>
+<style>
+  body { font-family: system-ui, sans-serif; margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center;
+         background: #111; color: #eee; text-align: center; }
+  main { padding: 24px; max-width: 420px; }
+  a.button { display: inline-block; margin-top: 16px; padding: 14px 28px; border-radius: 28px; background: #ffd54a; color: #111;
+             font-weight: 600; text-decoration: none; font-size: 17px; }
+  p { line-height: 1.5; color: #bbb; }
+</style>
+</head>
+<body>
+<main>
+  <h1 id="title">Returning to Floodlit…</h1>
+  <p id="text">If the app doesn't open by itself, tap the button.</p>
+  <a class="button" id="open" href="#">Open Floodlit</a>
+</main>
+<script>
+(function () {
+  // OpenRouter sends the user here after they authorize Floodlit, with a one-time code. The code is
+  // useless without the secret the app kept (PKCE), so it is only handed back to the app; nothing is stored or sent elsewhere.
+  var params = new URLSearchParams(location.search);
+  var code = params.get("code");
+  var state = params.get("state");
+  history.replaceState(null, "", location.pathname);
+  var button = document.getElementById("open");
+  if (!code) {
+    document.getElementById("title").textContent = "Sign-in wasn't finished";
+    document.getElementById("text").textContent = "Go back to Floodlit and try again.";
+    button.style.display = "none";
+    return;
+  }
+  var query = "code=" + encodeURIComponent(code) + (state ? "&state=" + encodeURIComponent(state) : "");
+  var target = "intent://openrouter?" + query + "#Intent;scheme=llmsearch;package=io.github.lonecannibal.floodlit;end";
+  button.href = target;
+  location.replace(target);
+})();
+</script>
+</body>
+</html>
